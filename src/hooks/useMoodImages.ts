@@ -8,22 +8,25 @@ const initialState: MoodState = {
   images:     [],
   activeMood: null,
   error:      null,
+  requestId:  0,
 };
 
 // ─── Reducer — predictable state transitions only ─────────────────────────────
 function moodReducer(state: MoodState, action: MoodAction): MoodState {
   switch (action.type) {
     case 'FETCH_START':
-      return { ...state, status: 'loading', activeMood: action.mood, images: [], error: null };
+      return { ...state, status: 'loading', activeMood: action.mood, images: [], error: null, requestId: action.requestId };
 
     case 'FETCH_SUCCESS':
+      if (action.requestId !== state.requestId) return state;
       return { ...state, status: 'success', images: action.images, error: null };
 
     case 'FETCH_ERROR':
+      if (action.requestId !== state.requestId) return state;
       return { ...state, status: 'error', error: action.error };
 
     case 'SET_CACHED':
-      return { ...state, status: 'success', activeMood: action.mood, images: action.images, error: null };
+      return { ...state, status: 'success', activeMood: action.mood, images: action.images, error: null, requestId: state.requestId + 1 };
 
     default:
       return state;
@@ -51,30 +54,41 @@ export function useMoodImages(): UseMoodImagesReturn {
   // Holds the AbortController for any in-flight request
   const abortRef = useRef<AbortController | null>(null);
 
+  // Monotonically increasing ID to detect stale responses
+  const requestIdRef = useRef<number>(0);
+
   // ─── Core fetch runner ───────────────────────────────────────────────────
   const runFetch = useCallback(async (mood: Mood) => {
+    const currentRequestId = ++requestIdRef.current;
+
     // 1. Kill any existing in-flight request
     abortRef.current?.abort();
     abortRef.current = new AbortController();
 
-    dispatch({ type: 'FETCH_START', mood });
+    dispatch({ type: 'FETCH_START', mood, requestId: currentRequestId });
 
     try {
       const images = await fetchImages(mood, abortRef.current.signal);
 
-      // 2. Store result in session cache before updating state
+      // 2. Ignore response if a newer request has been started
+      if (currentRequestId !== requestIdRef.current) return;
+
+      // 3. Store result in session cache before updating state
       cache.current.set(mood, images);
-      dispatch({ type: 'FETCH_SUCCESS', images });
+      dispatch({ type: 'FETCH_SUCCESS', images, requestId: currentRequestId });
 
     } catch (err) {
-      // 3. AbortError = user changed mood — silently ignore
+      // 4. Ignore if a newer request has been started
+      if (currentRequestId !== requestIdRef.current) return;
+
+      // 5. AbortError = user changed mood — silently ignore
       if (err instanceof Error && err.name === 'AbortError') return;
 
-      // 4. Real error — show error state
+      // 6. Real error — show error state
       const message = err instanceof Error
         ? err.message
         : 'Something went wrong. Please try again.';
-      dispatch({ type: 'FETCH_ERROR', error: message });
+      dispatch({ type: 'FETCH_ERROR', error: message, requestId: currentRequestId });
     }
   }, []);
 

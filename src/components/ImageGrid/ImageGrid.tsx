@@ -1,10 +1,11 @@
+import { memo } from 'react';
 import type { FetchStatus, ImageResult } from '../../types';
 import { ImageCard } from '../ImageCard/ImageCard';
 import { SkeletonCard } from '../SkeletonCard/SkeletonCard';
 import { ErrorState } from '../ErrorState/ErrorState';
 import styles from './ImageGrid.module.css';
 
-const CARD_COUNT = 5;
+const CARD_COUNT = 6;
 
 interface ImageGridProps {
   status:  FetchStatus;
@@ -13,7 +14,7 @@ interface ImageGridProps {
   onRetry: () => void;
 }
 
-export function ImageGrid({ status, images, error, onRetry }: ImageGridProps) {
+export const ImageGrid = memo(function ImageGrid({ status, images, error, onRetry }: ImageGridProps) {
   return (
     <section
       className={styles.gridSection}
@@ -32,6 +33,9 @@ export function ImageGrid({ status, images, error, onRetry }: ImageGridProps) {
       {/* ── Loading: 5 skeleton shimmer cards ── */}
       {status === 'loading' && (
         <div className={styles.grid}>
+          <div className={styles.srOnly} role="status" aria-live="polite">
+            Loading {CARD_COUNT} images...
+          </div>
           {Array.from({ length: CARD_COUNT }, (_, i) => (
             <SkeletonCard key={i} />
           ))}
@@ -48,6 +52,9 @@ export function ImageGrid({ status, images, error, onRetry }: ImageGridProps) {
       {/* ── Success: 5 image cards ── */}
       {status === 'success' && images.length > 0 && (
         <div className={styles.grid}>
+          <div className={styles.srOnly} role="status" aria-live="polite">
+            Loaded {images.length} images.
+          </div>
           {images.map((image, index) => (
             <ImageCard key={image.id} image={image} index={index} />
           ))}
@@ -63,4 +70,4 @@ export function ImageGrid({ status, images, error, onRetry }: ImageGridProps) {
       )}
     </section>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useMoodImages } from './hooks/useMoodImages';
 import { MoodBar } from './components/MoodBar/MoodBar';
 import { ImageGrid } from './components/ImageGrid/ImageGrid';
@@ -30,16 +30,25 @@ const DEFAULT_THEME = {
 function App() {
   const { status, images, activeMood, error, selectMood, retry } = useMoodImages();
 
+  const theme = useMemo(
+    () => (activeMood ? MOOD_THEME[activeMood] : DEFAULT_THEME),
+    [activeMood]
+  );
+
+  const gridProps = useMemo(
+    () => ({ status, images, error, onRetry: retry }),
+    [status, images, error, retry]
+  );
+
   // ── Dynamically update CSS variables on :root when mood changes ──
   useEffect(() => {
-    const theme = activeMood ? MOOD_THEME[activeMood] : DEFAULT_THEME;
     const root = document.documentElement;
 
     root.style.setProperty('--mood-accent',    theme.accent);
     root.style.setProperty('--mood-glow',      theme.glow);
     root.style.setProperty('--mood-glow-wide', theme.glowWide);
     root.style.setProperty('--mood-bg-tone',   theme.bgTone);
-  }, [activeMood]);
+  }, [theme]);
 
   return (
     <div className={styles.app}>
@@ -79,12 +88,7 @@ function App() {
         )}
 
         {/* ── Image grid ── */}
-        <ImageGrid
-          status={status}
-          images={images}
-          error={error}
-          onRetry={retry}
-        />
+        <ImageGrid {...gridProps} />
       </main>
 
       {/* ── Footer ── */}

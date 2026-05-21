@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Mood } from '../../types';
 import { MOODS } from '../../types';
 import styles from './MoodBar.module.css';
@@ -17,7 +18,7 @@ interface MoodBarProps {
   isLoading:   boolean;
 }
 
-export function MoodBar({ activeMood, onSelect, isLoading }: MoodBarProps) {
+export const MoodBar = memo(function MoodBar({ activeMood, onSelect, isLoading }: MoodBarProps) {
   return (
     <nav className={styles.moodBar} aria-label="Mood selector">
       <p className={styles.label}>How are you feeling?</p>
@@ -49,4 +50,4 @@ export function MoodBar({ activeMood, onSelect, isLoading }: MoodBarProps) {
       </div>
     </nav>
   );
-}
+});

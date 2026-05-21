@@ -6,20 +6,11 @@
 }
 
 /* ─── Image grid layout ─────────────────────────────────────────────────────── */
-/* 5 cards: first row 3, second row 2 — classic editorial layout */
+/* 6 cards: 3x2 grid layout */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: auto auto;
   gap: 1rem;
-}
-
-/* Last 2 cards span the bottom row centered */
-.grid > *:nth-child(4) {
-  grid-column: 1 / 2;
-}
-.grid > *:nth-child(5) {
-  grid-column: 2 / 3;
 }
 
 /* Error state spans full width */
@@ -71,11 +62,6 @@
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
-
-  .grid > *:nth-child(4),
-  .grid > *:nth-child(5) {
-    grid-column: auto;
-  }
 }
 
 @media (max-width: 540px) {
@@ -86,4 +72,16 @@
   .gridSection {
     padding: 0.75rem 1rem 3rem;
   }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }

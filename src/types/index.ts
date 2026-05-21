@@ -32,11 +32,12 @@ export interface MoodState {
   images: ImageResult[];
   activeMood: Mood | null;
   error: string | null;
+  requestId: number;
 }
 
 // ─── Reducer Actions ──────────────────────────────────────────────────────────
 export type MoodAction =
-  | { type: 'FETCH_START'; mood: Mood }
-  | { type: 'FETCH_SUCCESS'; images: ImageResult[] }
-  | { type: 'FETCH_ERROR'; error: string }
+  | { type: 'FETCH_START'; mood: Mood; requestId: number }
+  | { type: 'FETCH_SUCCESS'; images: ImageResult[]; requestId: number }
+  | { type: 'FETCH_ERROR'; error: string; requestId: number }
   | { type: 'SET_CACHED'; mood: Mood; images: ImageResult[] };

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import type { ImageResult } from '../../types';
 import styles from './ImageCard.module.css';
 
@@ -7,9 +7,11 @@ interface ImageCardProps {
   index: number;    // used for staggered entrance delay
 }
 
-export function ImageCard({ image, index }: ImageCardProps) {
+export const ImageCard = memo(function ImageCard({ image, index }: ImageCardProps) {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
+
+  const altText = `${image.description} by ${image.photographerName}`;
 
   return (
     <article
@@ -30,7 +32,7 @@ export function ImageCard({ image, index }: ImageCardProps) {
 
           <img
             src={image.url}
-            alt={image.description}
+            alt={altText}
             className={`${styles.image} ${imgLoaded ? styles.imageVisible : ''}`}
             onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
@@ -70,4 +72,4 @@ export function ImageCard({ image, index }: ImageCardProps) {
       </a>
     </article>
   );
-}
+});
